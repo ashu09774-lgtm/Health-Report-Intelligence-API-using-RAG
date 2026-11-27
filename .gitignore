@@ -1,0 +1,40 @@
+# Environment Variables
+
+.env
+
+# Python Cache
+
+_pycache_/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environment
+
+.venv/
+venv/
+
+# ChromaDB Data
+
+chroma_db/
+
+# Uploaded Reports
+
+reports/
+
+# Extracted Data
+
+data/
+
+# Database Files
+
+database/reports.json
+
+# VS Code
+
+.vscode/
+
+# OS Files
+
+.DS_Store
+Thumbs.db
