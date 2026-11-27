@@ -2,9 +2,11 @@
 
 ## Overview
 
-Health Report Intelligence API is an AI-powered healthcare document analysis system built using FastAPI, Google Gemini, ChromaDB, and Sentence Transformers.
+Health Report Intelligence API is an AI-powered healthcare document analysis system built using FastAPI, Google Gemini, ChromaDB, Sentence Transformers, and Supabase.
 
 The system allows users to upload medical reports, automatically extract patient information and laboratory parameters, identify abnormal findings, generate health summaries, and ask natural language questions about their reports using Retrieval-Augmented Generation (RAG).
+
+The project includes a Next.js frontend for user interaction, authentication, report uploads, report management, and AI-powered question answering.
 
 ---
 
@@ -47,15 +49,41 @@ The system allows users to upload medical reports, automatically extract patient
 * Retrieve report details
 * Retrieve extracted parameters
 * Delete report records
+* Store uploaded PDF reports in Supabase Storage
+* Store report metadata in Supabase PostgreSQL
+
+## Authentication
+
+* User authentication through Supabase
+* JWT-based authentication and backend authorization
+* Report ownership verification
+
+## Frontend
+
+* Next.js-based user interface
+* Login and authentication pages
+* Dashboard for report management
+* Medical report upload interface
+* AI-powered report question-answering interface
 
 ---
 
 # Technology Stack
 
+## Frontend
+
+* Next.js
+* React.js
+* TypeScript
+* Tailwind CSS
+* Supabase Authentication
+
 ## Backend
 
 * FastAPI
 * Python
+* REST APIs
+* JWT Authentication
 
 ## AI & LLM
 
@@ -79,45 +107,64 @@ The system allows users to upload medical reports, automatically extract patient
 * PDF2Image
 * Tesseract OCR
 
+## Database & Storage
+
+* Supabase PostgreSQL
+* Supabase Storage
+
 ---
 
 # System Architecture
 
 ```text
-PDF Upload
-    │
-    ▼
-PDF Text Extraction
-(PyMuPDF)
-    │
-    ├── Text Found
-    │        ▼
-    │   Extracted Text
-    │
-    └── No Text Found
-             ▼
-      PDF2Image Conversion
-             ▼
-        Tesseract OCR
-             ▼
-       Extracted Text
-             ▼
-      AI Parameter Extraction
-          (Gemini)
-             ▼
-       Health Analysis
-             ▼
-          Chunking
-             ▼
-    Embedding Generation
-             ▼
-        ChromaDB
-             ▼
-      Retrieval (RAG)
-             ▼
-      Question Answering
-             ▼
- AI Response + Sources + Disclaimer
+                 User
+                  │
+                  ▼
+            Next.js Frontend
+                  │
+          Authentication
+                  │
+                  ▼
+            FastAPI Backend
+                  │
+             PDF Upload
+                  │
+          ┌───────┴────────┐
+          ▼                ▼
+    Supabase Storage   PDF Text Extraction
+    (Original PDF)     (PyMuPDF / OCR)
+                           │
+                           ▼
+                    Extracted Text
+                           │
+                           ▼
+                  AI Parameter Extraction
+                       (Gemini)
+                           │
+                           ▼
+                     Health Analysis
+                           │
+                           ▼
+                        Chunking
+                           │
+                           ▼
+                  Embedding Generation
+                           │
+                           ▼
+                       ChromaDB
+                           │
+                           ▼
+                     Retrieval (RAG)
+                           │
+                           ▼
+                   Question Answering
+                           │
+                           ▼
+                AI Response + Sources
+                     + Disclaimer
+                           │
+                           ▼
+                    Next.js Frontend
 ```
 
 ---
@@ -125,28 +172,50 @@ PDF Text Extraction
 # Project Structure
 
 ```text
-Health-Report-RAG/
+AI-Health-System/
 │
-├── app/
-│   ├── main.py
-│   ├── upload.py
-│   ├── ask.py
-│   ├── report_history.py
-│   ├── ai_extractor.py
-│   ├── health_analyzer.py
-│   ├── pdf_parser.py
-│   ├── rag.py
-│   ├── chroma_utils.py
-│   └── database.py
+├── .env.example
+├── .gitignore
+├── README.md
 │
-├── chroma_db/
-├── reports/
-├── data/
-├── database/
+├── Health-Report-RAG/
+│   ├── .env.example
+│   ├── requirements.txt
+│   │
+│   └── app/
+│       ├── main.py
+│       ├── upload.py
+│       ├── ask.py
+│       ├── auth.py
+│       ├── database.py
+│       ├── supabase_client.py
+│       ├── report_history.py
+│       ├── ai_extractor.py
+│       ├── health_extractor.py
+│       ├── health_analyzer.py
+│       ├── pdf_parser.py
+│       ├── rag.py
+│       ├── chroma_utils.py
+│       └── vector_store.py
 │
-├── requirements.txt
-├── .env
-└── README.md
+└── health-report-ui/
+    ├── app/
+    │   ├── auth/
+    │   ├── chat/
+    │   ├── dashboard/
+    │   ├── login/
+    │   ├── upload/
+    │   ├── layout.tsx
+    │   └── page.tsx
+    │
+    ├── components/
+    ├── lib/
+    │   └── supabase/
+    ├── services/
+    ├── types/
+    ├── public/
+    ├── package.json
+    └── next.config.ts
 ```
 
 ---
@@ -156,7 +225,16 @@ Health-Report-RAG/
 ## Clone Repository
 
 ```bash
-git clone <repository_url>
+git clone https://github.com/ashu09774-lgtm/Health-Report-Intelligence-API-using-RAG.git
+
+cd Health-Report-Intelligence-API-using-RAG
+```
+
+## Backend Setup
+
+Navigate to the backend:
+
+```bash
 cd Health-Report-RAG
 ```
 
@@ -188,16 +266,60 @@ pip install -r requirements.txt
 
 ## Configure Environment Variables
 
-Create a `.env` file:
+Create a `.env` file inside `Health-Report-RAG/` using `.env.example` as a reference.
 
-```env
-GEMINI_API_KEY=your_gemini_api_key
-```
+Configure the required credentials, including:
 
-## Run Application
+* GEMINI_API_KEY
+* Supabase project URL
+* Supabase credentials
+* Supabase Storage configuration
+* Authentication configuration, if required
+
+Use the exact variable names defined in the backend configuration.
+
+## Run Backend Application
 
 ```bash
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload
+```
+
+## Frontend Setup
+
+Open another terminal from the repository root:
+
+```bash
+cd health-report-ui
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create a `.env.local` file using the frontend environment configuration as a reference.
+
+Configure the required Supabase URL, Supabase public key, and backend API URL using the variable names expected by the frontend.
+
+## Run Frontend Application
+
+```bash
+npm run dev
+```
+
+## Application URLs
+
+Frontend:
+
+```text
+http://localhost:3000
+```
+
+Backend:
+
+```text
+http://127.0.0.1:8000
 ```
 
 ## Swagger Documentation
@@ -207,22 +329,6 @@ http://127.0.0.1:8000/docs
 ```
 
 ---
-# Sample Report
-
-A sample medical report for testing the application is included in the repository:
-
-```text
-sample_reports/sample_report.pdf
-```
-
-You can use this report to:
-
-* Test PDF upload functionality
-* Verify parameter extraction
-* Test health summary generation
-* Test RAG-based question answering
-* Validate API responses
-
 
 # API Endpoints
 
@@ -474,9 +580,8 @@ The API handles:
 * Multi-language support
 * Medical knowledge graph integration
 * Longitudinal report comparison
-* User authentication and authorization
-* Cloud deployment
 * Advanced citation tracking
+* Production cloud deployment and scaling
 
 ---
 
@@ -504,6 +609,24 @@ The API handles:
 * Tesseract OCR
 * PDF2Image
 * PyTorch
+* Supabase
+* Next.js
+* React.js
+* TypeScript
+
+---
+
+# Deployment
+
+The application can be deployed using separate frontend and backend hosting services.
+
+* Frontend: Vercel
+* Backend: Render
+* Database: Supabase PostgreSQL
+* PDF Storage: Supabase Storage
+* Vector Database: ChromaDB
+
+For production deployment, configure environment variables, CORS, OCR dependencies, and persistent ChromaDB storage appropriately.
 
 ---
 

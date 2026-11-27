@@ -1,40 +1,44 @@
-# Environment Variables
 
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+!.env.*.example
 
-# Python Cache
-
-_pycache_/
-*.pyc
+# Python cache
+__pycache__/
+*.py[cod]
 *.pyo
-*.pyd
 
-# Virtual Environment
-
+# Virtual environments
 .venv/
 venv/
+env/
 
-# ChromaDB Data
-
+# ChromaDB and local vector database
 chroma_db/
+**/chroma_db/
+*.sqlite3
 
-# Uploaded Reports
+# Patient reports and generated data
+Health-Report-RAG/reports/
+Health-Report-RAG/data/
+Health-Report-RAG/database/
 
-reports/
+# Next.js
+health-report-ui/node_modules/
+health-report-ui/.next/
+health-report-ui/out/
 
-# Extracted Data
+# Build and cache files
+*.tsbuildinfo
+.next/
+node_modules/
 
-data/
-
-# Database Files
-
-database/reports.json
-
-# VS Code
-
+# IDE
 .vscode/
+.idea/
 
-# OS Files
-
+# OS files
 .DS_Store
 Thumbs.db
