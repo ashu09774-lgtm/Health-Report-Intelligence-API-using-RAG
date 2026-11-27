@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/*
+  Health Report Intelligence — design tokens.
+  White background with a blue / green medical theme.
+  Dark-mode override removed on purpose: the app is always light.
+*/
+
+:root {
+  --background: #f8fafc; /* slate-50 — soft off-white page background */
+  --foreground: #0f172a; /* slate-900 */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, Arial, Helvetica, sans-serif;
+}
+
+/* Smooth, subtle scroll + focus behaviour */
+html {
+  scroll-behavior: smooth;
+}
